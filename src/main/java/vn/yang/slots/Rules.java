@@ -163,5 +163,32 @@ final class Rules {
     return peak;
   }
 
+  /**
+   * Computes the peak for every consecutive quarter-hour window from one occupancy grid.
+   * Non-aligned historical spans use the exact sweep rather than rounding their boundaries.
+   */
+  static int[] gridPeaks(List<Span> spans, long open, long close, int width) {
+    long step = 15 * MINUTE;
+    int cells = Math.toIntExact((close - open) / step);
+    require(width >= 1 && width <= cells, 400, "Thời lượng không hợp lệ.");
+    int[] peaks = new int[cells - width + 1];
+    int[] delta = new int[cells + 1];
+    for (Span span : spans) {
+      long a = Math.max(open, span.start), b = Math.min(close, span.end);
+      if (a >= b) continue;
+      if ((a - open) % step != 0 || (b - open) % step != 0) {
+        for (int i = 0; i < peaks.length; i++)
+          peaks[i] = peak(spans, open + i * step, open + (i + width) * step);
+        return peaks;
+      }
+      delta[(int) ((a - open) / step)] += span.units;
+      delta[(int) ((b - open) / step)] -= span.units;
+    }
+    for (int i = 1; i < cells; i++) delta[i] += delta[i - 1];
+    for (int i = 0; i < peaks.length; i++)
+      for (int j = i; j < i + width; j++) peaks[i] = Math.max(peaks[i], delta[j]);
+    return peaks;
+  }
+
   private Rules() {}
 }

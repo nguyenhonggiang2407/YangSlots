@@ -29,6 +29,34 @@ class RulesTest {
   }
 
   @Test
+  void dailyGridMatchesExactSweepForRandomizedSchedules() {
+    long step = 15 * Rules.MINUTE;
+    Random random = new Random(2407);
+    for (int trial = 0; trial < 500; trial++) {
+      List<Rules.Span> spans = new ArrayList<>();
+      for (int n = 0; n < 100; n++) {
+        int start = random.nextInt(60) - 6;
+        int end = start + 1 + random.nextInt(16);
+        spans.add(new Rules.Span(start * step, end * step, 1 + random.nextInt(20)));
+      }
+      int width = 1 + random.nextInt(16);
+      int[] actual = Rules.gridPeaks(spans, 0, 48 * step, width);
+      assertEquals(49 - width, actual.length);
+      for (int i = 0; i < actual.length; i++) {
+        assertEquals(Rules.peak(spans, i * step, (i + width) * step), actual[i]);
+      }
+    }
+  }
+
+  @Test
+  void dailyGridFallsBackToExactSweepForUnalignedSpans() {
+    long step = 15 * Rules.MINUTE;
+    var spans = List.of(new Rules.Span(1, step - 1, 2), new Rules.Span(step - 2, 2 * step, 3));
+    assertArrayEquals(new int[] {5, 3, 0}, Rules.gridPeaks(spans, 0, 3 * step, 1));
+    assertArrayEquals(new int[] {5, 3}, Rules.gridPeaks(spans, 0, 3 * step, 2));
+  }
+
+  @Test
   void datesRequireExplicitOffsetsAndQuarterHours() {
     var valid = Rules.window("2030-01-02T09:00:00+07:00", "2030-01-02T10:00:00+07:00", NOW);
     assertEquals(Instant.parse("2030-01-02T02:00:00Z").toEpochMilli(), valid.start());
