@@ -247,6 +247,11 @@ class BookingService {
   }
 
   private List<Rules.Span> spans(String owner, String resourceId, long start, long end) {
+    return spans(owner, resourceId, start, end, now());
+  }
+
+  private List<Rules.Span> spans(
+      String owner, String resourceId, long start, long end, long snapshotTime) {
     return db.query(
         "SELECT start_ms,end_ms,units FROM reservations WHERE owner=? AND resource_id=? AND"
             + " start_ms<? AND end_ms>? AND (status='CONFIRMED' OR (status='HELD' AND"
@@ -256,25 +261,27 @@ class BookingService {
         resourceId,
         end,
         start,
-        now());
+        snapshotTime);
   }
 
   Map<String, Object> availability(
       String owner, String resourceId, String day, int minutes, int units) {
     ResourceView resource = resource(owner, resourceId);
     LocalDate date = Rules.day(day);
-    Rules.dayRange(date, now());
+    long now = now();
+    Rules.dayRange(date, now);
     require(
         minutes >= 15 && minutes <= 240 && minutes % 15 == 0,
         400,
         "Thời lượng từ 15 đến 240 phút, bước 15 phút.");
     require(units >= 1 && units <= resource.capacity(), 400, "Số đơn vị vượt sức chứa.");
-    long open = Rules.at(date, 8, 0), close = Rules.at(date, 20, 0), now = now();
-    List<Rules.Span> spans = spans(owner, resourceId, open, close);
+    long open = Rules.at(date, 8, 0), close = Rules.at(date, 20, 0);
+    List<Rules.Span> spans = spans(owner, resourceId, open, close, now);
+    int[] peaks = Rules.gridPeaks(spans, open, close, minutes / 15);
     List<Slot> slots = new ArrayList<>();
     for (long start = open; start + minutes * Rules.MINUTE <= close; start += 15 * Rules.MINUTE) {
       long end = start + minutes * Rules.MINUTE;
-      int left = resource.capacity() - Rules.peak(spans, start, end);
+      int left = resource.capacity() - peaks[(int) ((start - open) / (15 * Rules.MINUTE))];
       slots.add(
           new Slot(
               Rules.instant(start),

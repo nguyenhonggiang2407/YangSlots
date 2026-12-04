@@ -48,7 +48,7 @@ CI cũng lưu JAR trong artifact **yangslots-application** của lần chạy đ
 ## Các luồng đã triển khai
 
 - **Tài nguyên:** tên và sức chứa 1–20 đơn vị, tối đa 10 tài nguyên/workspace. Sức chứa cố định sau khi tạo. Đổi tên/xóa có kiểm tra version; xóa cascade các lượt đặt.
-- **Lịch theo ngày:** chọn tài nguyên, ngày, thời lượng và số đơn vị; xem các giờ bắt đầu theo bước 15 phút. Hiển thị tại Việt Nam, UTC+7; API lưu thời điểm chuẩn UTC.
+- **Lịch theo ngày:** chọn tài nguyên, ngày, thời lượng và số đơn vị; xem các giờ bắt đầu theo bước 15 phút. Hiển thị tại Việt Nam, UTC+7; API lưu thời điểm chuẩn UTC. Bảng sức chứa tính một lần theo bước 15 phút; dữ liệu lệch bước dùng sweep chính xác.
 - **Giữ chỗ năm phút:** giữ chỗ chiếm sức chứa ngay. Xác nhận trước hạn chuyển thành CONFIRMED; hết hạn được hiển thị EXPIRED và tự ngừng chiếm chỗ khi đọc/tạo yêu cầu tiếp theo.
 - **Không cần tác vụ nền để trả chỗ:** tính hiệu lực bằng clock và hold_until trong truy vấn, kể cả sau khi khởi động lại.
 - **Kiểm soát đồng thời:** transaction READ_COMMITTED khóa hàng workspace trước mọi mutation, rồi kiểm tra sức chứa và ghi reservation/idempotency cùng transaction. Các workspace khác có hàng khóa riêng.
