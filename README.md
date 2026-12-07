@@ -10,6 +10,10 @@ Repository độc lập được tách từ nhánh [yangslots của DTDD](https:
 
 ![YangSlots desktop](docs/screenshots/desktop.png)
 
+## Video demo
+
+[MP4 1080p](docs/demo/yangslots-1080p.mp4) — Video 74 giây quay trên máy với dữ liệu giả: chọn lịch mẫu, giữ chỗ, xác nhận và xuất ICS. Không tạo đặt chỗ trên bản live.
+
 ## Chạy thử
 
 Cần **JDK 17 trở lên**. Maven Wrapper đã có trong mã nguồn.
