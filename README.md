@@ -12,7 +12,7 @@ Repository độc lập được tách từ nhánh [yangslots của DTDD](https:
 
 ## Video demo
 
-[MP4 1080p](docs/demo/yangslots-1080p.mp4) — Video 74 giây quay trên máy với dữ liệu giả: chọn lịch mẫu, giữ chỗ, xác nhận và xuất ICS. Không tạo đặt chỗ trên bản live.
+[Xem hoặc tải MP4 1080p](docs/demo/yangslots-1080p.mp4) · [Ảnh bìa](docs/demo/yangslots-thumbnail.jpg) · 66 giây, quay mới ngày 08/12/2026 từ JAR CI tại commit `3d88798` với H2 cục bộ: mở lịch mẫu, giữ chỗ và xác nhận bằng dữ liệu giả. Không ghi đặt chỗ lên demo live.
 
 ## Chạy thử
 
